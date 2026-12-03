@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Online Image Compressor, PDF Merger & QR Generator</title>
+    <!-- pdf-lib ለPDF ስራዎች -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <!-- qrcode.js ለQR Code መፍጠሪያ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 1.2rem 2rem;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 1.6rem;
+            color: var(--primary);
+        }
+        header p {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+        .container {
+            max-width: 850px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .ad-banner {
+            background: #e2e8f0;
+            border: 1px dashed #94a3b8;
+            color: #475569;
+            text-align: center;
+            padding: 15px;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-size: 0.98rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+        .tool-card {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            display: none;
+        }
+        .tool-card.active {
+            display: block;
+        }
+        .drop-zone {
+            border: 2px dashed var(--primary);
+            background: #eff6ff;
+            border-radius: 10px;
+            padding: 2.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            transition: background 0.2s;
+        }
+        .drop-zone:hover {
+            background: #dbeafe;
+        }
+        .drop-zone p {
+            font-weight: 500;
+            color: var(--primary);
+        }
+        .drop-zone span {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        input[type="file"], input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        .controls {
+            margin: 1.5rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        label {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+        .btn-success {
+            background: var(--success);
+        }
+        .btn-success:hover {
+            background: #15803d;
+        }
+        .result-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f1f5f9;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+        }
+        #qrCodeContainer {
+            display: flex;
+            justify-content: center;
+            margin: 1rem auto;
+            padding: 12px;
+            background: #ffffff;
+            border-radius: 8px;
+            width: fit-content;
+        }
+        .file-list {
+            list-style: none;
+            margin: 1rem 0;
+        }
+        .file-list li {
+            background: #f1f5f9;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>FastTools — Free Image, PDF & QR Utilities</h1>
+    <p>Compress images, merge PDFs, and generate QR codes instantly in your browser.</p>
+</header>
+
+<div class="container">
+    <div class="ad-banner">
+        <!-- የላይኛው የAdsterra ወይም Monetag Banner ኮድ እዚህ ይገባል -->
+        Advertisement Space (728x90)
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('image-tool', this)">🖼️ Image Compressor</button>
+        <button class="tab-btn" onclick="switchTab('pdf-tool', this)">📄 PDF Merger</button>
+        <button class="tab-btn" onclick="switchTab('qr-tool', this)">📱 QR Generator</button>
+    </div>
+
+    <!-- 1. የምስል መጠን መቀነሻ -->
+    <div id="image-tool" class="tool-card active">
+        <h2>Compress Image Online</h2>
+        <p style="color: var(--muted); margin-bottom: 1rem;">Reduce JPG, PNG, or WebP file size without losing quality.</p>
+
+        <div class="drop-zone" onclick="document.getElementById('imgInput').click()">
+            <p>Click to Select an Image</p>
+            <span>Supports JPG, PNG, WebP</span>
+            <input type="file" id="imgInput" accept="image/*">
+        </div>
+
+        <div id="imgControls" style="display: none;">
+            <div class="controls">
+                <label for="qualityRange">Compression Quality: <span id="qualityValue">70</span>%</label>
+                <input type="range" id="qualityRange" min="10" max="95" value="70">
+            </div>
+            <button class="btn" onclick="compressImage()">Compress Image</button>
+        </div>
+
+        <div id="imgResult" class="result-box" style="text-align: left;">
+            <p><strong>Original Size:</strong> <span id="origSize"></span></p>
+            <p><strong>Compressed Size:</strong> <span id="compSize" style="color: var(--success); font-weight: bold;"></span></p>
+            <a id="downloadImgBtn" class="btn btn-success" download="compressed-image.jpg">Download Compressed Image</a>
+        </div>
+    </div>
+
+    <!-- 2. የPDF መቀላቀያ -->
+    <div id="pdf-tool" class="tool-card">
+        <h2>Merge PDF Files</h2>
+        <p style="color: var(--muted); margin-bottom: 1rem;">Combine multiple PDF documents into one single file.</p>
+
+        <div class="drop-zone" onclick="document.getElementById('pdfInput').click()">
+            <p>Click to Select Multiple PDF Files</p>
+            <span>Hold Ctrl (or Cmd) to select 2 or more PDFs</span>
+            <input type="file" id="pdfInput" accept="application/pdf" multiple>
+        </div>
+
+        <ul id="pdfList" class="file-list"></ul>
+
+        <button id="mergeBtn" class="btn" style="display: none;" onclick="mergePDFs()">Merge PDFs Now</button>
+
+        <div id="pdfResult" class="result-box">
+            <p style="color: var(--success); font-weight: bold;">PDFs merged successfully!</p>
+            <a id="downloadPdfBtn" class="btn btn-success" download="merged-document.pdf">Download Merged PDF</a>
+        </div>
+    </div>
+
+    <!-- 3. የQR Code መፍጠሪያ -->
+    <div id="qr-tool" class="tool-card">
+        <h2>QR Code Generator</h2>
+        <p style="color: var(--muted); margin-bottom: 1rem;">Enter a website URL or text to generate a downloadable QR code.</p>
+
+        <label for="qrText">URL or Text</label>
+        <input type="text" id="qrText" placeholder="https://example.com or any text...">
+
+        <button class="btn" onclick="generateQRCode()">Generate QR Code</button>
+
+        <div id="qrResult" class="result-box">
+            <div id="qrCodeContainer"></div>
+            <a id="downloadQrBtn" class="btn btn-success" download="qrcode.png">Download QR Code</a>
+        </div>
+    </div>
+
+    <div class="ad-banner">
+        <!-- የታችኛው የAdsterra ወይም Monetag Banner ኮድ እዚህ ይገባል -->
+        Advertisement Space (Responsive Banner)
+    </div>
+</div>
+
+<footer>
+    <p>All files and QR codes are processed locally in your browser. Zero server cost.</p>
+</footer>
+
+<script>
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.tool-card').forEach(card => card.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function formatBytes(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // 1. Image Compressor
+    let selectedImageFile = null;
+    const imgInput = document.getElementById('imgInput');
+    const qualityRange = document.getElementById('qualityRange');
+    const qualityValue = document.getElementById('qualityValue');
+
+    qualityRange.addEventListener('input', () => {
+        qualityValue.textContent = qualityRange.value;
+    });
+
+    imgInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            selectedImageFile = e.target.files[0];
+            document.getElementById('imgControls').style.display = 'block';
+            document.getElementById('imgResult').style.display = 'none';
+            document.getElementById('origSize').textContent = formatBytes(selectedImageFile.size);
+        }
+    });
+
+    function compressImage() {
+        if (!selectedImageFile) return;
+
+        const reader = new FileReader();
+        reader.readAsDataURL(selectedImageFile);
+        reader.onload = function(event) {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                const quality = parseInt(qualityRange.value) / 100;
+                canvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const downloadBtn = document.getElementById('downloadImgBtn');
+                    downloadBtn.href = url;
+                    downloadBtn.download = 'compressed-' + selectedImageFile.name.replace(/\.[^/.]+$/, "") + '.jpg';
+                    document.getElementById('compSize').textContent = formatBytes(blob.size);
+                    document.getElementById('imgResult').style.display = 'block';
+                }, 'image/jpeg', quality);
+            };
+        };
+    }
+
+    // 2. PDF Merger
+    let selectedPdfFiles = [];
+    const pdfInput = document.getElementById('pdfInput');
+    const pdfList = document.getElementById('pdfList');
+
+    pdfInput.addEventListener('change', (e) => {
+        selectedPdfFiles = Array.from(e.target.files);
+        pdfList.innerHTML = '';
+        document.getElementById('pdfResult').style.display = 'none';
+
+        if (selectedPdfFiles.length > 0) {
+            selectedPdfFiles.forEach((file, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span>${index + 1}. ${file.name}</span> <span>${formatBytes(file.size)}</span>`;
+                pdfList.appendChild(li);
+            });
+            document.getElementById('mergeBtn').style.display = selectedPdfFiles.length >= 2 ? 'block' : 'none';
+            if (selectedPdfFiles.length < 2) {
+                alert('እባክዎ ቢያንስ 2 የPDF ፋይሎችን ይምረጡ።');
+            }
+        }
+    });
+
+    async function mergePDFs() {
+        if (selectedPdfFiles.length < 2) return;
+        const mergeBtn = document.getElementById('mergeBtn');
+        mergeBtn.textContent = 'Merging... Please wait';
+        mergeBtn.disabled = true;
+
+        try {
+            const { PDFDocument } = PDFLib;
+            const mergedPdf = await PDFDocument.create();
+
+            for (const file of selectedPdfFiles) {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await PDFDocument.load(arrayBuffer);
+                const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+                copiedPages.forEach((page) => mergedPdf.addPage(page));
+            }
+
+            const mergedPdfBytes = await mergedPdf.save();
+            const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+
+            document.getElementById('downloadPdfBtn').href = url;
+            document.getElementById('pdfResult').style.display = 'block';
+        } catch (error) {
+            alert('PDF ፋይሎቹን በማቀላቀል ላይ ስህተት ተፈጥሯል። ፋይሎቹ በይለፍ ቃል ያልተቆለፉ መሆናቸውን ያረጋግጡ።');
+            console.error(error);
+        } finally {
+            mergeBtn.textContent = 'Merge PDFs Now';
+            mergeBtn.disabled = false;
+        }
+    }
+
+    // 3. QR Code Generator
+    function generateQRCode() {
+        const text = document.getElementById('qrText').value.trim();
+        if (!text) {
+            alert('እባክዎ ሊንክ ወይም ጽሑፍ ያስገቡ።');
+            return;
+        }
+
+        const container = document.getElementById('qrCodeContainer');
+        container.innerHTML = '';
+
+        new QRCode(container, {
+            text: text,
+            width: 200,
+            height: 200
+        });
+
+        setTimeout(() => {
+            const img = container.querySelector('img');
+            const canvas = container.querySelector('canvas');
+            const downloadBtn = document.getElementById('downloadQrBtn');
+
+            if (img && img.src) {
+                downloadBtn.href = img.src;
+            } else if (canvas) {
+                downloadBtn.href = canvas.toDataURL('image/png');
+            }
+
+            document.getElementById('qrResult').style.display = 'block';
+        }, 100);
+    }
+</script>
+
+</body>
+</html>
+
+
+
