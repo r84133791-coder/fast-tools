@@ -8,7 +8,7 @@
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
     <!-- qrcode.js ለQR Code መፍጠሪያ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- Monetag Script -->
+    <!-- Monetag Script (Zone 12408833) -->
     <script>(function(s){s.dataset.zone='12408833',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
     <style>
         :root {
@@ -50,16 +50,6 @@
             max-width: 850px;
             margin: 2rem auto;
             padding: 0 1rem;
-        }
-        .ad-banner {
-            background: #e2e8f0;
-            border: 1px dashed #94a3b8;
-            color: #475569;
-            text-align: center;
-            padding: 15px;
-            margin: 1.5rem 0;
-            border-radius: 8px;
-            font-size: 0.85rem;
         }
         .tabs {
             display: flex;
@@ -212,11 +202,6 @@
 </header>
 
 <div class="container">
-    <div class="ad-banner">
-        <!-- የላይኛው የAdsterra ወይም Monetag Banner ኮድ እዚህ ይገባል -->
-        Advertisement Space (728x90)
-    </div>
-
     <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('image-tool', this)">🖼️ Image Compressor</button>
         <button class="tab-btn" onclick="switchTab('pdf-tool', this)">📄 PDF Merger</button>
@@ -284,11 +269,6 @@
             <div id="qrCodeContainer"></div>
             <a id="downloadQrBtn" class="btn btn-success" download="qrcode.png">Download QR Code</a>
         </div>
-    </div>
-
-    <div class="ad-banner">
-        <!-- የታችኛው የAdsterra ወይም Monetag Banner ኮድ እዚህ ይገባል -->
-        Advertisement Space (Responsive Banner)
     </div>
 </div>
 
@@ -377,7 +357,7 @@
             });
             document.getElementById('mergeBtn').style.display = selectedPdfFiles.length >= 2 ? 'block' : 'none';
             if (selectedPdfFiles.length < 2) {
-                alert('እባክዎ ቢያንስ 2 የPDF ፋይሎችን ይምረጡ።');
+                alert('Please select at least 2 PDF files.');
             }
         }
     });
@@ -406,7 +386,7 @@
             document.getElementById('downloadPdfBtn').href = url;
             document.getElementById('pdfResult').style.display = 'block';
         } catch (error) {
-            alert('PDF ፋይሎቹን በማቀላቀል ላይ ስህተት ተፈጥሯል። ፋይሎቹ በይለፍ ቃል ያልተቆለፉ መሆናቸውን ያረጋግጡ።');
+            alert('Error merging PDFs. Make sure the files are not password-protected.');
             console.error(error);
         } finally {
             mergeBtn.textContent = 'Merge PDFs Now';
@@ -418,7 +398,7 @@
     function generateQRCode() {
         const text = document.getElementById('qrText').value.trim();
         if (!text) {
-            alert('እባክዎ ሊንክ ወይም ጽሑፍ ያስገቡ።');
+            alert('Please enter a URL or text.');
             return;
         }
 
